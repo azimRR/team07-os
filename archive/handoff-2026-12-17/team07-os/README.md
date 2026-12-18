@@ -1,0 +1,67 @@
+# SOC3010 Section 003 | Team 07 job runner
+
+**Team review only. Do not commit or submit as-is.** The named assignments are proposed, pending group confirmation. Abduazim is preparing to manage the team repository; that is separate from the proposed team lead. After the group confirms, update the status and any changed assignments here and in `report.pdf` before making the first README commit.
+
+| Role | Proposed team member |
+|---|---|
+| Team lead (also a component owner) | Abdulqodir |
+| Protocol and client | Abduazim |
+| Scheduler and policy | Abdulqodir |
+| Worker and limits | Komronbek |
+| Durability and recovery | Muhammadali |
+| Operations and report | Solihbek |
+| Testing and load | Javohir |
+
+## Build and try one job
+
+Requires Ubuntu 22.04 or 24.04 and `build-essential`. Work in a private disposable Ubuntu VM, under a normal non-root user. Never use a public server or forward port 5000 to the Internet. Only run commands from trusted teammates. This is a course prototype, not a shell sandbox.
+
+From the root, run `make`. Use separate terminals in this folder:
+
+```sh
+./server 5000
+```
+
+```sh
+./worker 127.0.0.1 5000 1
+```
+
+```sh
+id=$(./client 127.0.0.1 5000 submit 'echo hello' 10)
+printf '%s\n' "$id"
+./client 127.0.0.1 5000 status "$id"
+./client 127.0.0.1 5000 fetch "$id"
+```
+
+If `status` still says QUEUED or RUNNING, check it again before fetching. `Ctrl+C` or `kill -TERM <PID>` stops a process normally. The server creates `jobs.log` and `out/` under its working directory. The worker captures stdout and stderr together using a temporary local file. To restart after a server crash, keep the same working directory; do not erase the journal or outputs. Stop and restart the worker manually.
+
+## Test the real binaries
+
+```sh
+sh tests/selfcheck.sh
+```
+
+The script builds, runs all 13 local reproductions from the briefs and prints the evidence-directory path. It uses port 5000, a temporary journal, one worker and short test jobs; run it in a disposable test VM with no other instance running. It needs the standard Linux process tools and `nc` for the silent client row. It is not the professor's grading script. Submissions from the old v2 practice ZIP are not part of this build, test, or submission.
+
+## How to find each component
+
+- **Protocol and client:** `src/net.c` buffers line fragments. `src/client.c` maps the CLI onto one request/response and copies fetch output by length. A partial request never reaches `client_request` until the newline arrives.
+- **Scheduler and policy:** `effective`, `pick` and `serve_worker` in `src/server.c`. Each worker registers K; only assignments sent to that worker count against its slots. Every 5 seconds a waiting job gains one priority point, capped at 9. Older IDs break ties.
+- **Worker and limits:** `start_job`, `stop_job` and `poll_job` in `src/worker.c`. Fork, set a process group, exec `/bin/sh -c`, save both output streams, then kill/reap and report the wait status or the reason the worker killed the job.
+- **Durability and recovery:** `record`, `state_change`, `save_output` and `replay` in `src/server.c`. Append succeeds before apply or reply. Preserve `src/journal.h` unchanged. Replayed RUNNING jobs return to QUEUED, so jobs may execute twice after a crash.
+- **Operations and report:** `Makefile`, this file, `report.pdf`, and the evidence used in the report. `make clean` removes only the three binaries. Runtime files stay out of the repo and ZIP.
+- **Testing and load:** `tests/selfcheck.sh`, especially the separate client PIDs in row 7, before/after descriptors in row 11, and pre-/post-crash states in row 13. Implement, modify and rerun checks yourself before representing them as your own work.
+
+## Fair rehearsal (separate from local evidence)
+
+Use two laptops on an isolated private network, or two Ubuntu VMs on an isolated host-only network. Use dedicated non-root accounts; shut down the runner afterward. Set the same fresh, temporary `OS_JOB_TOKEN` in the server, worker and client shells before starting. It must be 16–96 ASCII letters, digits or underscores. Don't put it in the repo, chat, scripts, screenshots or logs. The token travels over unencrypted TCP; the isolated network is required. Without a token only loopback peers may submit or register.
+
+Show `ip a` on both machines and `git log -1` from the actual uploaded commit. Start the server on the first machine and the worker on the second using `./worker <server-ip> 5000 1`. Run the smoke test, then show a mid-job server crash, restart the server from the same directory, stop/restart the old worker as needed, and show the original job ID completes. The fair demo is 1–2 minutes within the 10-minute slot; the examiner uses the remaining time for questions, not six scheduled speeches. Everyone joins under their own name with camera on. The draft was tested locally, not on your two fair machines.
+
+## Implementation limits and disclosure
+
+An authenticated client can run arbitrary shell commands as the worker's user. No TLS, job isolation, multi-tenant access control or automatic worker reconnect. Use foreground, benign course jobs. Each command is limited to 1,900 bytes, output files to 256 KiB, K to 64, and live TCP connections to 128. Output exceeding the worker's file limit may terminate the job; fetch returns only the bytes actually captured. Disconnected workers' running jobs are requeued, so use jobs safe to run again.
+
+AI assistance: Instinct drafted this C reference implementation, tests, and report material and ran the local checks. Confirm your own contributions and add separate truthful tool/purpose lines for any further AI use under the course policy. The team must review, run, explain and modify its actual submission independently. The project is not ready to submit until the group confirms the named roles and lead, both documents agree, the team reviews the work, and the actual repo URL and exact-commit ZIP are available.
+
+To rebuild the draft PDF after confirming owners, edit the owner rows in `report-source.py` and run `python3 report-source.py` with ReportLab installed. That is optional document tooling, not a project build dependency.

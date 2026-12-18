@@ -1,0 +1,3 @@
+server: dispatch T7-1 to worker=1 base=0 effective=0
+server: dispatch T7-3 to worker=1 base=7 effective=7
+server: dispatch T7-2 to worker=1 base=1 effective=1
