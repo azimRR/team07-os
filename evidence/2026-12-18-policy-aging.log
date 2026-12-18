@@ -1,0 +1,10 @@
+Ubuntu 24.04, K=1, December 18, 2026
+Blocker=T7-1; older job=T7-2 (base 0); newer job=T7-3 (base 1)
+Newer submitted six seconds after older.
+T7-1 DONE 0
+T7-2 DONE 0
+T7-3 DONE 0
+server: dispatch T7-1 to worker=1 base=0 effective=0
+server: dispatch T7-2 to worker=1 base=0 effective=1
+server: dispatch T7-3 to worker=1 base=1 effective=1
+PASS: older job ages to priority 1 and wins the tie.

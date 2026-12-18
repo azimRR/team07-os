@@ -29,7 +29,7 @@ def table(rows,widths,header=True):
  t.setStyle(TableStyle(st)); S.append(t)
 add('SOC3010 SECTION 003  /  TEAM 07','label')
 add('Distributed job runner','title')
-add('Reference build tested on Ubuntu 22.04 and 24.04. The team confirmed component ownership on December 18, 2026. The four-container network simulation passed; a two-laptop or two-VM rehearsal remains pending.','small')
+add('All 13 local checks passed on Ubuntu 22.04 and 24.04. The team confirmed component ownership on December 18, 2026. The four-container network simulation passed; a two-laptop or two-VM rehearsal remains pending.','small')
 h('1. Design in one diagram')
 pre('Machine A (Ubuntu)                         Machine B (Ubuntu)\nclient  <--TCP-->  server  <--------TCP-------->  worker\n                  job table, jobs.log            fork /bin/sh -c\n                  out/ID.out files             temp stdout/stderr')
 add('For the fair, the worker opens a connection to the server’s non-loopback IPv4 address. The client uses one TCP connection per verb. Local checks used loopback. The additional network simulation used isolated Ubuntu containers; the fair requires two laptops or two VMs.')
@@ -49,7 +49,7 @@ S.append(Spacer(1,7)); add('Messages are newline-framed; the reader preserves pa
 h('3. The policy and a trace that proves it')
 add('Select the highest effective priority when a worker has a free slot. Jobs gain one point every five seconds up to 9; an older ID wins a tie.')
 pre('Actual K=1 trace (base, effective):\nT7-1 blocker     (0, 0)   dispatched first\nT7-3 high        (7, 7)   submitted after T7-2, dispatched second\nT7-2 low         (1, 1)   dispatched third')
-add('The real trace in evidence/team07-policy-trace.log shows priority ordering; it does not test the five-second aging threshold.','small')
+add('In a second run, T7-2 (base 0) waited six seconds before T7-3 (base 1) arrived. Both dispatched at effective priority 1, with the older T7-2 first. See evidence/2026-12-18-policy-aging.log.','small')
 S.append(PageBreak()); add('SOC3010 SECTION 003  /  TEAM 07','label')
 h('4. Part 2: the journal')
 pre('SUBMIT id timeout priority command_hex\nSTATE id state_number detail')
@@ -62,7 +62,7 @@ pre('Before: worker: cannot connect to 127.0.0.1:5000\nAfter:  worker: connected
 add('The fix was a bounded startup retry in worker.c. The same delayed-server test passed after the change. The full local reproduction then passed 13/13 rows. The logs are in evidence/. This is not the professor’s grader.','small')
 h('6. Who owns what')
 table([('<b>Role</b>','<b>Owner</b>')]+list(zip( ['Team lead (also owns a component)','Protocol and client','Scheduler and policy','Worker and limits','Durability and recovery','Operations and report','Testing and load'], ['Abdulqodir','Abduazim','Abdulqodir','Komronbek','Muhammadali','Solihbek','Javohir'])),[87,87])
-S.append(Spacer(1,10)); add('<b>AI assistance:</b> Instinct drafted the reference implementation, tests and report and ran initial checks. Claude Code independently ran Ubuntu and simulated network checks. Codex checked the briefs and provided header and prepared the submission. Team members confirmed the assignments and are responsible for their components.','small')
+S.append(Spacer(1,10)); add('<b>AI assistance:</b> Instinct drafted the reference implementation, tests and report and ran initial checks. Claude Code independently ran Ubuntu and simulated network checks. Codex checked the briefs and header, reran all 13 rows and tested priority aging, and prepared the submission. Team members confirmed the assignments and are responsible for their components.','small')
 
 def footer(c, doc):
  c.setStrokeColor(rule);c.line(18*mm,15*mm,192*mm,15*mm);c.setFont('Helvetica',8);c.setFillColor(soft);c.drawString(18*mm,10*mm,'Team 07  |  December 18, 2026');c.drawRightString(192*mm,10*mm,str(doc.page))

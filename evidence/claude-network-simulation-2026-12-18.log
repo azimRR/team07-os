@@ -1,0 +1,56 @@
+Claude Code terminal output, December 18, 2026 at 15:36 (UTC+5).
+Four Ubuntu containers in one Linux VM; simulated machines, not two physical laptops or VMs.
+
+--- ip a (server laptop) ---
+eth0@if25        UP             10.77.0.10/24
+--- ip a (worker laptop) ---
+eth0@if26        UP             10.77.0.11/24
+PASS  worker B registers over the network: worker: connected to 10.77.0.10:5000, K=1
+PASS  remote client without token is refused: ACCESS DENIED rc=1
+PASS  remote client with wrong token is refused: ACCESS DENIED rc=1
+PASS  remote worker without token is refused: worker: registration failed rc=1
+PASS  smoke: status: T7-1 DONE 0
+PASS  smoke: job ran on the worker laptop: hello from laptopB
+PASS  remote client D submit/status: T7-2 DONE 4
+PASS  remote client D fetch: laptopB
+PASS  timeout over network: T7-3 KILLED TIMEOUT
+PASS  no 'sleep 100' left on worker laptop: 0
+PASS  cancel over network: T7-4 CANCELLED
+PASS  no 'sleep 30' left on worker laptop: 0
+PASS  crash job T7-5 RUNNING on laptopB
+PASS  worker B exits by itself after server crash: exited
+PASS  worker B killed the orphaned job: 0
+PASS  after restart, job requeued: T7-5 QUEUED
+server: recovered T7-5 to QUEUED
+PASS  original job ID completes after crash: T7-5 DONE 0
+PASS  output of recovered job: survived
+PASS  IDs continue after restart (T7-6)
+PASS  6 jobs over 3 slots on 2 laptops in 5s (   2 laptopB    4 laptopC )
+PASS  job survives laptopC's worker being SIGKILLed: T7-13 DONE 0
+PASS  job re-ran on the other laptop: laptopB
+      (job was running on laptopC when its worker was SIGKILLed)
+PASS  200 KB output job (fast LAN): T7-14 DONE 0
+PASS  200 KB fetched intact: 200000
+PASS  256 KB (max) output over Wi-Fi-like link (rate 50mbit delay 5ms): T7-15 DONE 0
+      server: server: client connected connection=105
+      server: server: job finished T7-15 DONE 0 bytes=262144
+      server: server: client connected connection=106
+PASS    ...client laptop D fetched it intact over the same kind of link: 262144
+PASS  256 KB (max) output over Wi-Fi-like link (rate 20mbit delay 20ms): T7-16 DONE 0
+      server: server: client connected connection=112
+      server: server: job finished T7-16 DONE 0 bytes=262144
+      server: server: client connected connection=113
+PASS    ...client laptop D fetched it intact over the same kind of link: 262144
+PASS  256 KB (max) output over Wi-Fi-like link (rate 8mbit delay 30ms): T7-17 DONE 0
+      server: server: client connected connection=121
+      server: server: job finished T7-17 DONE 0 bytes=262144
+      server: server: client connected connection=122
+PASS    ...client laptop D fetched it intact over the same kind of link: 262144
+PASS  256 KB (max) output over Wi-Fi-like link (rate 2mbit delay 80ms loss 1%): T7-18 DONE 0
+      server: server: client connected connection=141
+      server: server: job finished T7-18 DONE 0 bytes=262144
+      server: server: client connected connection=142
+PASS    ...client laptop D fetched it intact over the same kind of link: 262144
+PASS  server exits on SIGTERM: exited
+
+FAIR SIM: ALL PASSED

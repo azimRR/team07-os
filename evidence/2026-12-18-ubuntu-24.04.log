@@ -1,0 +1,23 @@
+Ubuntu 24.04
+rm -f server worker client
+cc  -O2 -Wall -Wextra -Wpedantic -Werror  -pthread -o server src/server.c src/net.c
+cc  -O2 -Wall -Wextra -Wpedantic -Werror  -o worker src/worker.c src/net.c
+cc  -O2 -Wall -Wextra -Wpedantic -Werror  -o client src/client.c src/net.c
+REAL MODE: local reproduction, not the professor’s grading script
+Evidence directory: /tmp/team07-final-check
+PASS 1: root make and both startup banners
+PASS 2: T7-1 DONE 0 and hello output
+PASS 3: T7-2 DONE 3; T7-3 DONE 2 with ls stderr captured
+PASS 4: T7-4 KILLED TIMEOUT; descendant gone
+PASS 5: T7-5 RUNNING then CANCELLED; descendant gone
+PASS 6: K=1, peak 1, all three done in 9210 ms
+PASS 7: eight unique IDs in 70 ms; finished in 16550 ms
+Terminated
+PASS 8: submit returned in 10 ms with a silent nc client open
+PASS 9: unknown ID prints UNKNOWN and exits 2
+PASS 10: no zombie child of the live worker
+PASS 11: server FD count 7->7; worker 4->4 after 100 jobs
+PASS 12: T7-118 KILLED SIGNAL 9; worker 30 ms and server 0 ms to exit; immediate rebind
+PASS 13: before crash T7-1 DONE, T7-2 RUNNING, T7-3 QUEUED; after restart all DONE 0, A/C outputs intact, and next ID T7-4
+13 / 13 real local rows passed
+rm -f server worker client

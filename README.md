@@ -41,7 +41,7 @@ If `status` still says QUEUED or RUNNING, check it again before fetching. `Ctrl+
 sh tests/selfcheck.sh
 ```
 
-The script builds, runs all 13 local reproductions from the briefs and prints the evidence-directory path. It uses port 5000, a temporary journal, one worker and short test jobs; run it in a disposable test VM with no other instance running. It needs the standard Linux process tools and `nc` for the silent client row. It is not the professor's grading script. Submissions from the old v2 practice ZIP are not part of this build, test, or submission.
+The script builds, runs all 13 local reproductions from the briefs and prints the evidence-directory path. On December 18, the final source passed all 13 rows on both Ubuntu 22.04 and 24.04 with a warning-free build. The recorded results and priority-aging trace are in `evidence/`. It uses port 5000, a temporary journal, one worker and short test jobs; run it in a disposable test VM with no other instance running. It needs the standard Linux process tools and `nc` for the silent client row. It is not the professor's grading script. Submissions from the old v2 practice ZIP are not part of this build, test, or submission.
 
 ## How to find each component
 
@@ -58,10 +58,28 @@ Use two laptops on an isolated private network, or two Ubuntu VMs on an isolated
 
 Show `ip a` on both machines and `git log -1` from the actual uploaded commit. Start the server on the first machine and the worker on the second using `./worker <server-ip> 5000 1`. Run the smoke test, then show a mid-job server crash, restart the server from the same directory, stop/restart the old worker as needed, and show the original job ID completes. The fair demo is 1–2 minutes within the 10-minute slot; the examiner uses the remaining time for questions, not six scheduled speeches. Everyone joins under their own name with camera on. The reference build passed local checks on Ubuntu 22.04 and 24.04. A separate four-container Ubuntu network simulation passed on December 18. The team still needs to rehearse on two laptops or two virtual machines before the fair.
 
+On both machines, check out the uploaded Git commit and run `make`. In every shell that runs a program, enter the shared temporary token into the environment (Ubuntu Bash):
+
+```sh
+read -rs OS_JOB_TOKEN; export OS_JOB_TOKEN
+```
+
+On machine A, run `ip a` and `./server 5000`. On machine B, run `ip a` and `./worker <machine-A-IP> 5000 1` (replace the address). In a second terminal on machine A, export the same token and run:
+
+```sh
+id=$(./client 127.0.0.1 5000 submit 'echo hello; hostname' 10)
+./client 127.0.0.1 5000 status "$id"
+./client 127.0.0.1 5000 fetch "$id"
+id=$(./client 127.0.0.1 5000 submit 'sleep 8; echo recovered' 20)
+./client 127.0.0.1 5000 status "$id"
+```
+
+After the second job shows RUNNING, kill the server with `kill -9 <server-PID>`, then stop the old worker with `kill -TERM <worker-PID>` if it is still present. Restart the server in the same directory and start the worker again from machine B. Check the original `$id` until it shows DONE 0 and fetch its `recovered` output. Stop both programs after rehearsal.
+
 ## Implementation limits and disclosure
 
 An authenticated client can run arbitrary shell commands as the worker's user. No TLS, job isolation, multi-tenant access control or automatic worker reconnect. Use foreground, benign course jobs. Each command is limited to 1,900 bytes, output files to 256 KiB, K to 64, and live TCP connections to 128. Output exceeding the worker's file limit may terminate the job; fetch returns only the bytes actually captured. Disconnected workers' running jobs are requeued, so use jobs safe to run again.
 
-AI assistance: Instinct drafted the C reference implementation, self-checks and report material and ran the initial local checks. Claude Code independently tested the provided build on Ubuntu 22.04 and 24.04 and in a simulated four-machine network on December 18. Codex checked the supplied journal header and course briefs, finalized the confirmed owner table and prepared the repository and submission package. The group confirmed the roles. Each member is responsible for reviewing, running, explaining and modifying their assigned component at the fair.
+AI assistance: Instinct drafted the C reference implementation, self-checks and report material and ran the initial local checks. Claude Code independently tested the provided build on Ubuntu 22.04 and 24.04 and in a simulated four-machine network on December 18. Codex checked the supplied journal header and course briefs, ran final checks on Ubuntu 22.04 and 24.04, recorded a priority-aging trace, finalized the confirmed owner table and prepared the repository and submission package. The group confirmed the roles. Each member is responsible for reviewing, running, explaining and modifying their assigned component at the fair.
 
 To rebuild the report PDF, run `python3 report-source.py` with ReportLab installed from the repository root. That is optional document tooling, not a project build dependency.
