@@ -1,0 +1,6 @@
+make: Entering directory 'team07-os'
+rm -f server worker client
+cc  -O2 -Wall -Wextra -Wpedantic  -pthread -o server src/server.c src/net.c
+cc  -O2 -Wall -Wextra -Wpedantic  -o worker src/worker.c src/net.c
+cc  -O2 -Wall -Wextra -Wpedantic  -o client src/client.c src/net.c
+make: Leaving directory 'team07-os'

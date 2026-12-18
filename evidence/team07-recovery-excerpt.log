@@ -1,0 +1,11 @@
+server: listening on port 5000
+server: job finished T7-1 DONE 0 bytes=6
+server: job finished T7-2 DONE 3 bytes=0
+server: job finished T7-3 DONE 2 bytes=60
+server: listening on port 5000
+server: listening on port 5000
+server: job finished T7-1 DONE 0 bytes=2
+server: recovered T7-2 to QUEUED
+server: listening on port 5000
+server: job finished T7-2 DONE 0 bytes=0
+server: job finished T7-3 DONE 0 bytes=2
