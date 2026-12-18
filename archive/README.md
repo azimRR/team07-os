@@ -32,3 +32,14 @@ These files preserve the original handoff and its archive metadata. The Git comm
 | `team07-os/report-source.py` | 2026-12-17 14:29:48 |
 | `team07-os/.gitignore` | 2026-12-17 13:57:02 |
 | `team07-os/tests/selfcheck.sh` | 2026-12-17 13:57:02 |
+
+## Standalone worker and test files received December 18, 2026
+
+These separately supplied files were downloaded on December 18, 2026. Their original authoring dates are unavailable. The standalone worker uses HELLO/CANCEL/REPORT messages, which are different from the integrated worker protocol (W/STOP/RESULT). The files are archived exactly as received and were not substituted into the submitted implementation.
+
+| Original file | Local file modified time (UTC+5) | SHA-256 |
+| --- | --- | --- |
+| `worker.c` | 2026-12-18 15:18:56 +0500 | `7c2e2141aa40f04022f9407540f1b2866b7d72e0d038366dd8b867a225b29651` |
+| `worker_test.sh` | 2026-12-18 15:18:55 +0500 | `f1c807d837c210aca6600387852544ad94cca536eaa12cdd4217680c5344b412` |
+| `mock_server.py` | 2026-12-18 15:18:55 +0500 | `6a68eaaba1fe58534d0686f2166e96ba4946c6c9e7210be10bc63897184a4a85` |
+| `rows_4_5_12.sh` | 2026-12-18 15:18:55 +0500 | `3545fc3f29c3d88cdfbb9b701119d547fc9eed3d786780a123ec07dfb285aae1` |
